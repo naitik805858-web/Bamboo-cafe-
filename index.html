@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAMBOO Bites | Premium Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/animate.css/4.1.1/animate.min.css"/>
+    
+    <style>
+        :root {
+            --primary: #ff4757;
+            --primary-gradient: linear-gradient(135deg, #ff4757, #ff6b81);
+            --bg-light: #f8f9fa;
+            --bg-dark: #0f172a;
+            --card-light: rgba(255, 255, 255, 0.8);
+            --card-dark: rgba(30, 41, 59, 0.7);
+            --text-light: #1e293b;
+            --text-dark: #f1f5f9;
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- Base & Scrollbar --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg-light); color: var(--text-light); transition: var(--transition); overflow-x: hidden; }
+        body.dark-mode { background: var(--bg-dark); color: var(--text-dark); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+
+        /* --- Layout --- */
+        .app-container { max-width: 500px; margin: 0 auto; min-height: 100vh; position: relative; padding-bottom: 90px; }
+        .section { display: none; padding: 20px; animation: fadeIn 0.5s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Premium UI Components --- */
+        .glass {
+            background: var(--card-light);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+        }
+        .dark-mode .glass { background: var(--card-dark); }
+
+        /* --- Header & Search --- */
+        header { padding: 25px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: 800; font-size: 1.5rem; letter-spacing: -1px; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .search-bar { position: relative; margin-bottom: 25px; }
+        .search-bar input { width: 100%; padding: 15px 50px; border-radius: 15px; border: none; background: var(--glass-border); outline: none; transition: var(--transition); }
+        .search-bar i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--primary); }
+
+        /* --- Food Cards --- */
+        .food-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .food-card { overflow: hidden; position: relative; cursor: pointer; transition: var(--transition); border-radius: 20px; }
+        .food-card .img-wrapper { width: 100%; height: 140px; overflow: hidden; background: #e2e8f0; }
+        .food-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .food-card:hover img { transform: scale(1.1); }
+        .food-info { padding: 12px; }
+        .food-info h4 { font-size: 0.9rem; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .food-price { color: var(--primary); font-weight: 700; }
+
+        /* --- Floating UI --- */
+        .nav-bottom {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 400px; height: 65px; display: flex;
+            justify-content: space-around; align-items: center; z-index: 1000;
+        }
+        .nav-item { color: #94a3b8; font-size: 1.2rem; cursor: pointer; transition: 0.3s; position: relative; }
+        .nav-item.active { color: var(--primary); transform: translateY(-5px); }
+        .cart-badge {
+            position: absolute; top: -8px; right: -12px; background: var(--primary);
+            color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px;
+        }
+
+        /* --- Cart Drawer --- */
+        #cart-drawer {
+            position: fixed; top: 0; right: -100%; width: 100%; height: 100%;
+            z-index: 2000; transition: 0.5s cubic-bezier(0.8, 0, 0.2, 1);
+            max-width: 500px; background: var(--bg-light); padding: 30px 20px;
+        }
+        .dark-mode #cart-drawer { background: var(--bg-dark); }
+        #cart-drawer.open { right: 0; }
+        .cart-item { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; padding: 10px; border-bottom: 1px solid var(--glass-border); }
+        .cart-item img { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+
+        /* --- Checkout Page --- */
+        .checkout-form input, .checkout-form textarea {
+            width: 100%; padding: 14px; margin-bottom: 15px; border-radius: 12px;
+            border: 1px solid var(--glass-border); background: transparent; color: inherit;
+        }
+        .payment-option {
+            display: flex; align-items: center; gap: 10px; padding: 15px;
+            border-radius: 12px; border: 2px solid transparent; cursor: pointer; transition: 0.3s;
+        }
+        .payment-option.selected { border-color: var(--primary); background: rgba(255, 71, 87, 0.1); }
+
+        /* --- Buttons --- */
+        .btn-primary {
+            background: var(--primary-gradient); color: white; border: none;
+            padding: 16px; border-radius: 16px; width: 100%; font-weight: 700;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(255, 71, 87, 0.3);
+            transition: 0.3s;
+        }
+        .btn-outline {
+            background: transparent; border: 1px solid var(--primary); color: var(--primary);
+            padding: 10px; border-radius: 12px; width: 100%; cursor: pointer; margin-top: 10px;
+        }
+
+        /* QR Container Style */
+        #qr-box { 
+            text-align: center; 
+            margin: 20px 0; 
+            padding: 15px; 
+            border: 2px dashed var(--primary); 
+            border-radius: 15px; 
+            display: none; 
+        }
+        #qr-box img { width: 180px; height: 180px; background: white; padding: 5px; border-radius: 10px; }
+
+        /* --- Notifications --- */
+        #toast {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 50px; background: #333; color: white;
+            z-index: 9999; display: none; box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.7);
+            z-index: 3000; display:none; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-content { max-width: 400px; width: 100%; padding: 0; overflow: hidden; position: relative; }
+        .modal-img { width: 100%; height: 250px; object-fit: cover; }
+
+        /* Auth Specific UI - Premium Enhancements */
+        .auth-tabs { display: flex; margin-bottom: 25px; background: rgba(0,0,0,0.05); border-radius: 12px; padding: 5px; }
+        .dark-mode .auth-tabs { background: rgba(255,255,255,0.05); }
+        .auth-tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; transition: 0.3s; border-radius: 10px; font-weight: 600; opacity: 0.6; }
+        .auth-tab.active { opacity: 1; background: white; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .dark-mode .auth-tab.active { background: var(--bg-dark); color: var(--primary); }
+        .auth-input { width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: inherit; outline: none; transition: 0.3s; }
+        .auth-input:focus { border-color: var(--primary); background: rgba(255, 71, 87, 0.05); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <div class="logo">BAMBOO Bites</div>
+        <div id="theme-toggle" style="cursor: pointer; font-size: 1.2rem;"><i class="fas fa-moon"></i></div>
+    </header>
+
+    <main id="main-content">
+        <section id="home" class="section active">
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="food-search" placeholder="Search delicious food...">
+            </div>
+            <h3 id="list-title" style="margin-bottom: 20px;">Popular Near You</h3>
+            <div class="food-grid" id="food-list"></div>
+        </section>
+
+        <section id="checkout" class="section">
+            <h2 style="margin-bottom: 20px;">Checkout</h2>
+            <div class="glass checkout-form" style="padding: 20px;">
+                <input type="text" id="cust-name" placeholder="Full Name">
+                <input type="tel" id="cust-phone" placeholder="Mobile Number">
+                <textarea id="cust-address" placeholder="Delivery Address" rows="3"></textarea>
+                
+                <h4 style="margin: 15px 0;">Payment Method</h4>
+                <div class="payment-option selected" id="pay-cod" onclick="selectPayment(this, 'COD')">
+                    <i class="fas fa-truck"></i> Cash on Delivery
+                </div>
+                <div class="payment-option" id="pay-upi" onclick="selectPayment(this, 'UPI')" style="margin-top:10px;">
+                    <i class="fas fa-mobile-alt"></i> UPI / Online
+                </div>
+
+                <div id="qr-box" class="animate__animated animate__zoomIn">
+                    <p style="font-size: 0.8rem; margin-bottom: 10px;">Scan to pay <b id="qr-total-text"></b></p>
+                    <img id="upi-qr-img" src="" alt="UPI QR">
+                </div>
+
+                <div id="order-summary" style="margin-top:20px; border-top: 1px solid #ddd; padding-top:15px;"></div>
+                <button class="btn-primary" style="margin-top:20px;" onclick="placeOrder()">Place Order</button>
+            </div>
+        </section>
+
+        <section id="profile" class="section">
+            <div class="glass" style="padding:20px; text-align: center; margin-bottom: 20px;">
+                <img id="user-avatar" src="https://ui-avatars.com/api/?name=User&background=ff4757&color=fff" style="border-radius:50%; width: 80px; height: 80px; margin-bottom: 10px; object-fit: cover;">
+                <h3 id="user-display-name">Foodie Guest</h3>
+                <p style="opacity: 0.7;" id="user-display-email">Sign in to track orders</p>
+                <button class="btn-primary" id="profile-auth-trigger" style="padding: 8px 20px; width: auto; margin-top: 15px; font-size: 0.8rem;">Sign In</button>
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 15px;">
+                <i class="fas fa-file-invoice-dollar" style="color: var(--primary); font-size: 1.2rem;"></i>
+                <h3 style="margin: 0;">Order History</h3>
+            </div>
+            
+            <div id="order-history-list"></div>
+        </section>
+    </main>
+
+    <nav class="nav-bottom glass">
+        <div class="nav-item active" onclick="switchTab('home')"><i class="fas fa-home"></i></div>
+        <div class="nav-item" onclick="toggleCart()"><i class="fas fa-shopping-bag"></i><span class="cart-badge" id="cart-count">0</span></div>
+        <div class="nav-item" onclick="switchTab('profile')"><i class="fas fa-user"></i></div>
+    </nav>
+
+    <div id="cart-drawer">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+            <h2>Your Cart</h2>
+            <i class="fas fa-times" onclick="toggleCart()" style="font-size: 1.5rem; cursor: pointer;"></i>
+        </div>
+        <div id="cart-items-container"></div>
+        <div id="cart-footer" style="position: absolute; bottom: 30px; left: 20px; right: 20px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-weight: 800; font-size: 1.2rem;">
+                <span>Total</span>
+                <span id="cart-total-amt">₹0.00</span>
+            </div>
+            <button class="btn-primary" onclick="goToCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content glass animate__animated animate__zoomIn" style="padding: 30px; border-radius: 30px;">
+            <div class="auth-tabs">
+                <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</div>
+                <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Sign Up</div>
+            </div>
+            
+            <div id="auth-form-container">
+                <input type="email" id="auth-email" class="auth-input" placeholder="Email Address">
+                <input type="password" id="auth-pass" class="auth-input" placeholder="Password">
+                <button class="btn-primary" id="main-auth-btn">Login Now</button>
+            </div>
+
+            <div style="text-align: center; margin: 15px 0; opacity: 0.5; font-size: 0.8rem;">Secure access to your cravings</div>
+            
+            <button class="btn-outline" id="google-auth-btn" style="border: 1px solid #ddd; color: inherit;">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/action/google.svg" style="width: 18px; vertical-align: middle; margin-right: 8px;"> 
+                Continue with Google
+            </button>
+            
+            <i class="fas fa-times" onclick="closeAuthModal()" style="position: absolute; top: 15px; right: 15px; cursor: pointer; opacity: 0.5;"></i>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="product-modal">
+        <div class="modal-content glass">
+            <img src="" class="modal-img" id="modal-img" onerror="this.src='https://placehold.co/600x400?text=Food+Image'">
+            <div style="padding: 20px;">
+                <h2 id="modal-name"></h2>
+                <p id="modal-desc" style="opacity: 0.7; margin: 10px 0;"></p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 class="food-price" id="modal-price"></h3>
+                    <button class="btn-primary" id="modal-add-btn" style="width: auto; padding: 10px 25px;">Add to Cart</button>
+                </div>
+            </div>
+            <i class="fas fa-times" onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; color: white; background: rgba(0,0,0,0.5); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer;"></i>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, query, where, getDocs, doc, onSnapshot, orderBy, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyB-fiDgm5f79GUPu-x9rd3XWCESSU5Bj-Y",
+      authDomain: "cafe-cfda8.firebaseapp.com",
+      projectId: "cafe-cfda8",
+      storageBucket: "cafe-cfda8.firebasestorage.app",
+      messagingSenderId: "754763623768",
+      appId: "1:754763623768:web:25766612e8075e965ec92d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let currentUser = null;
+    let appConfig = { upi: 'test@upi', gst: 0, delivery: 0 }; 
+    let foodItems = []; 
+    let authMode = 'login';
+
+    // --- CONFIG & MENU ---
+    function listenToConfig() {
+        onSnapshot(doc(db, "config", "app_settings"), (snap) => {
+            if (snap.exists()) {
+                appConfig = snap.data();
+                updateCartUI();
+            }
+        });
+    }
+
+    function listenToMenu() {
+        onSnapshot(collection(db, "menu"), (snapshot) => {
+            foodItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            renderFood(foodItems);
+        });
+    }
+
+    window.onload = () => {
+        listenToConfig();
+        listenToMenu();
+        updateCartUI();
+        initTheme();
+        initSearch();
+    };
+
+    // --- SEARCH & RENDER ---
+    function initSearch() {
+        const searchInput = document.getElementById('food-search');
+        searchInput.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase().trim();
+            const filtered = foodItems.filter(item => item.name.toLowerCase().includes(term));
+            renderFood(filtered);
+        });
+    }
+
+    function renderFood(items) {
+        const list = document.getElementById('food-list');
+        if (items.length === 0) {
+            list.innerHTML = `<p style="grid-column: 1/3; text-align:center; opacity:0.5; padding: 40px 0;">No items found.</p>`;
+            return;
+        }
+        // Logic: Use item.img (either URL or Added File Data)
+        list.innerHTML = items.map(item => `
+            <div class="food-card glass" onclick="openProduct('${item.id}')">
+                <div class="img-wrapper">
+                    <img src="${item.img || 'https://placehold.co/300x200?text=Food'}" 
+                         onerror="this.src='https://placehold.co/300x200?text=Error+Loading'" 
+                         alt="${item.name}">
+                </div>
+                <div class="food-info">
+                    <h4>${item.name}</h4>
+                    <p class="food-price">₹${parseFloat(item.price).toFixed(2)}</p>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    window.openProduct = (id) => {
+        const item = foodItems.find(f => f.id === id);
+        document.getElementById('modal-img').src = item.img || 'https://placehold.co/600x400?text=Food';
+        document.getElementById('modal-name').innerText = item.name;
+        document.getElementById('modal-desc').innerText = item.desc || 'No description available.';
+        document.getElementById('modal-price').innerText = `₹${parseFloat(item.price).toFixed(2)}`;
+        document.getElementById('modal-add-btn').onclick = () => { addToCart(item); closeModal(); };
+        document.getElementById('product-modal').style.display = 'flex';
+    };
+
+    window.closeModal = () => document.getElementById('product-modal').style.display = 'none';
+
+    // --- CART LOGIC ---
+    function addToCart(product) {
+        const existing = cart.find(i => i.id === product.id);
+        if (existing) existing.qty++; else cart.push({...product, qty: 1});
+        updateCartUI();
+        showToast(`Added ${product.name}`);
+    }
+
+    function updateCartUI() {
+        localStorage.setItem('cart', JSON.stringify(cart));
+        document.getElementById('cart-count').innerText = cart.reduce((acc, i) => acc + i.qty, 0);
+        const container = document.getElementById('cart-items-container');
+        
+        let subtotal = 0;
+        container.innerHTML = cart.map(item => {
+            subtotal += item.price * item.qty;
+            return `<div class="cart-item">
+                <img src="${item.img || 'https://placehold.co/100x100?text=Food'}" onerror="this.src='https://placehold.co/100x100?text=Err'">
+                <div style="flex:1"><h4>${item.name}</h4><p class="food-price">₹${item.price}</p></div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <button style="border:none; padding: 5px 10px; border-radius: 5px;" onclick="changeQty('${item.id}', -1)">-</button>
+                    <span>${item.qty}</span>
+                    <button style="border:none; padding: 5px 10px; border-radius: 5px;" onclick="changeQty('${item.id}', 1)">+</button>
+                </div>
+            </div>`;
+        }).join('');
+
+        document.getElementById('cart-total-amt').innerText = `₹${subtotal.toFixed(2)}`;
+    }
+
+    window.changeQty = (id, delta) => {
+        const item = cart.find(i => i.id === id);
+        if(!item) return;
+        item.qty += delta;
+        if (item.qty < 1) cart = cart.filter(i => i.id !== id);
+        updateCartUI();
+    };
+
+    window.toggleCart = () => document.getElementById('cart-drawer').classList.toggle('open');
+
+    // --- AUTH LOGIC ---
+    window.switchAuthTab = (mode) => {
+        authMode = mode;
+        document.getElementById('tab-login').classList.toggle('active', mode === 'login');
+        document.getElementById('tab-signup').classList.toggle('active', mode === 'signup');
+        document.getElementById('main-auth-btn').innerText = mode === 'login' ? 'Login Now' : 'Create Account';
+    };
+
+    window.closeAuthModal = () => document.getElementById('auth-modal').style.display = 'none';
+
+    document.getElementById('profile-auth-trigger').onclick = () => {
+        if (currentUser) {
+            signOut(auth).then(() => showToast("Logged Out"));
+        } else {
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+    };
+
+    document.getElementById('main-auth-btn').onclick = async () => {
+        const email = document.getElementById('auth-email').value;
+        const pass = document.getElementById('auth-pass').value;
+        if (!email || !pass) return showToast("Enter credentials");
+
+        try {
+            if (authMode === 'signup') {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", userCredential.user.uid), {
+                    email: email,
+                    password: pass,
+                    joined: new Date().toISOString()
+                });
+                showToast("Account Created!");
+            } else {
+                const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", userCredential.user.uid), {
+                    email: email,
+                    password: pass
+                }, { merge: true });
+                showToast("Welcome Back!");
+            }
+            closeAuthModal();
+        } catch (e) {
+            showToast(e.message.split('/')[1]?.replace(')', '') || "Auth Error");
+        }
+    };
+
+    document.getElementById('google-auth-btn').onclick = () => {
+        signInWithPopup(auth, provider).then(async (result) => {
+            await setDoc(doc(db, "users", result.user.uid), {
+                email: result.user.email,
+                password: 'Google Authenticated',
+                joined: new Date().toISOString()
+            }, { merge: true });
+            showToast("Google Sign-In Success");
+            closeAuthModal();
+        }).catch(() => showToast("Google Sign-In Failed"));
+    };
+
+    onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        const avatar = document.getElementById('user-avatar');
+        const nameDisp = document.getElementById('user-display-name');
+        const emailDisp = document.getElementById('user-display-email');
+        const btn = document.getElementById('profile-auth-trigger');
+
+        if (user) {
+            nameDisp.innerText = user.displayName || user.email.split('@')[0];
+            emailDisp.innerText = user.email;
+            avatar.src = user.photoURL || `https://ui-avatars.com/api/?name=${user.email}&background=ff4757&color=fff`;
+            btn.innerText = 'Logout';
+            fetchOrders();
+        } else {
+            nameDisp.innerText = 'Foodie Guest';
+            emailDisp.innerText = 'Sign in to track orders';
+            avatar.src = 'https://ui-avatars.com/api/?name=User&background=ff4757&color=fff';
+            btn.innerText = 'Sign In';
+            document.getElementById('order-history-list').innerHTML = '';
+        }
+    });
+
+    // --- ORDERS & NAVIGATION ---
+    window.switchTab = (tabId) => {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if(tabId === 'home') document.querySelectorAll('.nav-item')[0].classList.add('active');
+        if(tabId === 'profile') document.querySelectorAll('.nav-item')[2].classList.add('active');
+    };
+
+    window.goToCheckout = () => {
+        if (cart.length === 0) return showToast("Cart is empty!");
+        toggleCart(); switchTab('checkout'); renderSummary();
+    };
+
+    function renderSummary() {
+        const sub = cart.reduce((acc, i) => acc + (i.price * i.qty), 0);
+        const gstAmt = sub * (parseFloat(appConfig.gst) / 100);
+        const total = sub + gstAmt + parseFloat(appConfig.delivery);
+        
+        document.getElementById('order-summary').innerHTML = `
+            <div style="display:flex; justify-content:space-between; opacity:0.7;"><span>Subtotal</span><span>₹${sub.toFixed(2)}</span></div>
+            <div style="display:flex; justify-content:space-between; opacity:0.7;"><span>GST (${appConfig.gst}%)</span><span>₹${gstAmt.toFixed(2)}</span></div>
+            <div style="display:flex; justify-content:space-between; opacity:0.7;"><span>Delivery</span><span>₹${appConfig.delivery}</span></div>
+            <div style="display:flex; justify-content:space-between; font-weight:800; margin-top:10px; font-size:1.2rem;"><span>Total</span><span>₹${total.toFixed(2)}</span></div>
+        `;
+        window.finalTotal = total.toFixed(2);
+        if(document.getElementById('pay-upi').classList.contains('selected')) generateQR();
+    }
+
+    window.selectPayment = (el, type) => {
+        document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        document.getElementById('qr-box').style.display = type === 'UPI' ? 'block' : 'none';
+        if(type === 'UPI') generateQR();
+    };
+
+    function generateQR() {
+        const upiUrl = `upi://pay?pa=${appConfig.upi}&pn=BAMBOO Bites&am=${window.finalTotal}&cu=INR`;
+        document.getElementById('upi-qr-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiUrl)}`;
+        document.getElementById('qr-total-text').innerText = `₹${window.finalTotal}`;
+    }
+
+    window.placeOrder = async () => {
+        const name = document.getElementById('cust-name').value;
+        const phone = document.getElementById('cust-phone').value;
+        const address = document.getElementById('cust-address').value;
+        if (!name || !phone || !address) return showToast("Fill all details!");
+
+        const orderData = {
+            userId: currentUser ? currentUser.uid : 'guest',
+            customer: { name, phone, address },
+            items: cart,
+            total: window.finalTotal,
+            status: 'Preparing',
+            timestamp: new Date().toISOString()
+        };
+
+        try {
+            await addDoc(collection(db, "orders"), orderData);
+            alert("Order Placed Successfully!");
+            cart = []; updateCartUI(); switchTab('home');
+        } catch (e) { showToast("Order Failed"); }
+    };
+
+    async function fetchOrders() {
+        if(!currentUser) return;
+        const q = query(collection(db, "orders"), where("userId", "==", currentUser.uid));
+        const snap = await getDocs(q);
+        const list = document.getElementById('order-history-list');
+        if(snap.empty) {
+            list.innerHTML = `<p style="opacity:0.5; text-align:center;">No past orders</p>`;
+            return;
+        }
+        list.innerHTML = snap.docs.map(doc => {
+            const data = doc.data();
+            return `
+                <div class="glass" style="padding:15px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <span style="font-weight:800;">Order #${doc.id.slice(0,6)}</span>
+                        <span style="color:var(--primary); font-size:0.8rem;">${data.status}</span>
+                    </div>
+                    <p style="font-size:0.8rem; opacity:0.7;">${data.items.length} items • ₹${data.total}</p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg; t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 3000);
+    }
+    
+    function initTheme() {
+        if (localStorage.getItem('dark-mode') === 'true') document.body.classList.add('dark-mode');
+        document.getElementById('theme-toggle').innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    }
+
+    document.getElementById('theme-toggle').onclick = () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('dark-mode', document.body.classList.contains('dark-mode'));
+        document.getElementById('theme-toggle').innerHTML = document.body.classList.contains('dark-mode') ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    };
+</script>
+</body>
+</html>
